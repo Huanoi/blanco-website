@@ -229,6 +229,7 @@
       <div class="ctas">
         <a class="btn" href="#lien-he">Đặt lịch tư vấn</a>
         <a class="btn ghost" href="#dich-vu">Xem dịch vụ</a>
+        <button type="button" class="btn ghost" id="shareBtn">Chia sẻ</button>
       </div>
     </div>
 
@@ -389,6 +390,20 @@
       setTimeout(() => d.remove(), 950);
     });
   }
+
+  // Nút chia sẻ: dùng hộp chia sẻ của hệ điều hành nếu có, không thì sao chép link
+  const shareBtn = document.getElementById('shareBtn');
+  shareBtn.addEventListener('click', async () => {
+    const data = { title: 'Blanco · Tư vấn nhận dạng thương hiệu', text: 'Trang giới thiệu Blanco', url: location.href };
+    try {
+      if (navigator.share) { await navigator.share(data); return; }
+      await navigator.clipboard.writeText(location.href);
+      shareBtn.textContent = 'Đã sao chép link';
+    } catch (err) {
+      // người dùng huỷ hộp chia sẻ, không cần làm gì thêm
+    }
+    setTimeout(() => { shareBtn.textContent = 'Chia sẻ'; }, 2000);
+  });
 
   // Kéo nhân vật đi lòng vòng: nó bám theo con trỏ với độ trễ, rồi bật về chỗ cũ khi thả
   let dragStart = null, dragMoved = false, suppressClick = false;
