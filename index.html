@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Blanco · Tư vấn nhận dạng thương hiệu</title>
+<meta name="description" content="Blanco tư vấn nhận dạng thương hiệu cho doanh nghiệp mới ra đời và doanh nghiệp muốn đổi mới.">
+<style>
+  :root {
+    --ink: #14142B;
+    --paper: #F4F6FF;
+    --white: #FFFFFF;
+    --periwinkle: #8FA6FF;
+    --periwinkle-deep: #6F88F0;
+    --fur: #E9EEFF;
+    --blue: #2F6BFF;
+    --purple: #915096;
+    --sky: #4EA8DC;
+    --yellow: #F5B942;
+    --green: #55AF66;
+    --red: #DC4347;
+    --muted: #5A5F7A;
+    --line: #D7DCF0;
+    --display: "Arial Rounded MT Bold", "Avenir Next Rounded", "Nunito", "Helvetica Rounded", Arial, sans-serif;
+    --body: "Be Vietnam Pro", "Helvetica Neue", Arial, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: var(--body); color: var(--ink); background: var(--paper);
+    line-height: 1.7; -webkit-font-smoothing: antialiased;
+  }
+  a { color: inherit; }
+  svg { display: block; max-width: 100%; }
+
+  /* ---------- Hero frame: rounded card, full-bleed mascot ---------- */
+  .frame { padding: 16px; }
+  .hero {
+    position: relative; min-height: calc(100vh - 32px); border-radius: 22px;
+    background: var(--periwinkle); overflow: hidden; color: var(--white);
+    display: flex; flex-direction: column; padding: 28px 4vw 22px;
+  }
+  .top { display: grid; grid-template-columns: 1fr auto 1fr; align-items: start; gap: 24px; }
+  .menu { display: flex; gap: 52px; }
+  .menu.right { justify-content: flex-end; }
+  .menu h4 {
+    font-family: var(--display); font-size: 12px; letter-spacing: 0.02em; text-transform: uppercase;
+    font-weight: 400; margin-bottom: 14px; color: var(--white);
+  }
+  .menu a { display: block; text-decoration: none; font-size: 15px; color: #EEF2FF; margin-bottom: 8px; opacity: 0.9; }
+  .menu a:hover { opacity: 1; text-decoration: underline; }
+  .wordmark {
+    font-family: var(--display); font-size: clamp(40px, 5.6vw, 72px); line-height: 1;
+    color: var(--white); text-align: center; letter-spacing: -0.01em; position: relative; z-index: 2;
+    animation: pop 0.9s cubic-bezier(.2,.9,.3,1.3) both;
+  }
+  .hero-copy {
+    position: absolute; left: 4vw; bottom: 22%; max-width: 300px; font-size: 16px; color: #F4F6FF; z-index: 2;
+    animation: fade 1s ease 0.8s both;
+  }
+  .hero-copy h1 { font-family: var(--display); font-weight: 400; font-size: clamp(22px, 2.4vw, 30px); line-height: 1.2; margin-bottom: 12px; color: var(--white); }
+  .hero-copy .ctas { margin-top: 20px; display: flex; gap: 10px; flex-wrap: wrap; }
+  .btn {
+    display: inline-block; padding: 11px 20px; border-radius: 999px; text-decoration: none;
+    font-weight: 600; font-size: 14px; background: var(--white); color: var(--ink);
+    transition: transform 0.2s ease;
+  }
+  .btn:hover { transform: translateY(-2px); }
+  .btn.ghost { background: transparent; color: var(--white); border: 1.5px solid var(--white); }
+
+  .mascot-wrap {
+    position: absolute; left: 50%; bottom: 4%; width: min(42vw, 400px); z-index: 1;
+    transform: translate(calc(-50% + var(--x, 0px)), var(--y, 0px)) rotate(var(--rot, 0deg));
+    touch-action: none; user-select: none; -webkit-user-select: none;
+  }
+  .mascot-wrap.dragging { cursor: grabbing; }
+  .mascot-wrap.returning { transition: transform 0.9s cubic-bezier(.34,1.56,.64,1); }
+  .mascot-wrap { background: none; border: 0; cursor: pointer; padding: 0; }
+  .mascot-wrap:focus-visible { outline: 3px solid var(--white); outline-offset: 8px; border-radius: 50%; }
+  .mascot { width: 100%; height: auto; animation: bob 4.2s ease-in-out infinite; transform-origin: 50% 100%; transition: filter 0.3s ease; }
+  .mascot-wrap:hover .mascot { filter: brightness(1.04); }
+  .mascot-wrap.hop .mascot { animation: hop 0.7s cubic-bezier(.3,.7,.4,1) both; }
+  .mascot-wrap.squash .mascot { animation: squash 0.5s ease both; }
+  .bubble {
+    position: absolute; left: 50%; top: -6%; transform: translate(-50%, -100%) scale(0.6); opacity: 0;
+    background: var(--white); color: var(--ink); font-family: var(--display); font-size: 16px;
+    padding: 10px 16px; border-radius: 18px; white-space: nowrap; pointer-events: none;
+    transition: opacity 0.25s ease, transform 0.25s ease;
+  }
+  .bubble.show { opacity: 1; transform: translate(-50%, -100%) scale(1); }
+  .bubble::after {
+    content: ""; position: absolute; left: 50%; bottom: -7px; width: 14px; height: 14px;
+    background: var(--white); transform: translateX(-50%) rotate(45deg);
+  }
+  .burst { position: absolute; left: 50%; top: 45%; width: 12px; height: 12px; border-radius: 50%; pointer-events: none; animation: burst 0.9s ease-out forwards; }
+  @keyframes hop {
+    0% { transform: translateY(0) scale(1, 1); }
+    20% { transform: translateY(0) scale(1.08, 0.92); }
+    45% { transform: translateY(-60px) scale(0.96, 1.06); }
+    70% { transform: translateY(0) scale(1.1, 0.9); }
+    100% { transform: translateY(0) scale(1, 1); }
+  }
+  @keyframes squash {
+    0% { transform: scale(1, 1); }
+    30% { transform: scale(1.15, 0.85); }
+    60% { transform: scale(0.92, 1.08); }
+    100% { transform: scale(1, 1); }
+  }
+  @keyframes burst {
+    0% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+    100% { transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(0.3); opacity: 0; }
+  }
+  .blink { transform-box: fill-box; transform-origin: center; animation: blink 5s infinite; }
+
+  .foot-email {
+    position: absolute; left: 0; right: 0; bottom: 22px; text-align: center; z-index: 2;
+    font-family: var(--display); font-size: 14px; letter-spacing: 0.04em; color: var(--white); text-decoration: none;
+  }
+
+  /* ---------- Content sections (same palette, playful type) ---------- */
+  section { padding: 110px 6vw; }
+  .eyebrow { font-family: var(--display); font-size: 13px; letter-spacing: 0.04em; text-transform: uppercase; color: var(--blue); margin-bottom: 14px; }
+  h2 { font-family: var(--display); font-weight: 400; font-size: clamp(30px, 4vw, 46px); line-height: 1.15; margin-bottom: 18px; max-width: 18ch; }
+  h3 { font-family: var(--display); font-weight: 400; font-size: 22px; line-height: 1.2; margin-bottom: 10px; }
+  .lead { font-size: 18px; color: var(--muted); max-width: 56ch; }
+  .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 22px; margin-top: 48px; }
+  .card {
+    background: var(--white); border-radius: 20px; padding: 30px 28px; border: 1px solid var(--line);
+    transition: transform 0.35s ease, box-shadow 0.35s ease;
+  }
+  .card:hover { transform: translateY(-6px); box-shadow: 0 18px 30px -18px rgba(20,20,43,0.35); }
+  .card .num { font-family: var(--display); font-size: 13px; color: var(--muted); }
+  .card p { color: var(--muted); margin-top: 6px; }
+  .card .swatch { width: 30px; height: 30px; border-radius: 50%; margin-bottom: 18px; }
+
+  .journey { position: relative; margin-top: 40px; }
+  .journey .track { position: absolute; left: 22px; top: 0; bottom: 0; width: 2px; background: var(--line); }
+  .journey .fill { position: absolute; left: 22px; top: 0; width: 2px; height: 100%; background: var(--blue); transform-origin: top; transform: scaleY(var(--p, 0)); }
+  .step { position: relative; padding-left: 70px; padding-bottom: 46px; }
+  .step:last-child { padding-bottom: 0; }
+  .step .marker { position: absolute; left: 10px; top: 4px; width: 26px; height: 26px; border-radius: 50%; background: var(--paper); border: 2px solid var(--line); transition: all 0.4s ease; }
+  .step.active .marker { background: var(--blue); border-color: var(--blue); transform: scale(1.1); }
+  .step p { color: var(--muted); max-width: 60ch; }
+
+  .story { display: grid; grid-template-columns: 1fr 1fr; gap: 60px; align-items: center; }
+  .story blockquote { font-family: var(--display); font-weight: 400; font-size: clamp(22px, 2.6vw, 30px); line-height: 1.4; border-left: 4px solid var(--blue); padding-left: 22px; }
+  .story p.body { color: var(--muted); margin-top: 18px; }
+  .palette-row { display: flex; gap: 12px; margin-top: 28px; }
+  .palette-row span { width: 44px; height: 44px; border-radius: 50%; transition: transform 0.3s ease; }
+  .palette-row span:hover { transform: translateY(-4px); }
+
+  .pillars { background: var(--periwinkle-deep); color: var(--white); border-radius: 22px; margin: 0 16px; }
+  .pillars .eyebrow { color: var(--yellow); }
+  .pillars .card { background: rgba(255,255,255,0.12); border-color: rgba(255,255,255,0.35); color: var(--white); }
+  .pillars .card p { color: #EEF2FF; }
+
+  .contact-box {
+    display: grid; grid-template-columns: 1.2fr 1fr; gap: 40px; align-items: center;
+    background: var(--white); border-radius: 22px; padding: 56px; border: 1px solid var(--line);
+  }
+  .contact-box .btn { background: var(--ink); color: var(--white); }
+  .contact-box ul { list-style: none; color: var(--muted); }
+  .contact-box li { padding: 10px 0; border-bottom: 1px solid var(--line); }
+  .contact-box li:last-child { border-bottom: 0; }
+  .contact-box strong { color: var(--ink); display: inline-block; min-width: 110px; font-weight: 600; }
+
+  footer { padding: 40px 6vw; font-size: 14px; color: var(--muted); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+
+  .reveal { opacity: 0; transform: translateY(28px); transition: opacity 0.8s ease, transform 0.8s ease; }
+  .reveal.in { opacity: 1; transform: none; }
+  .reveal.d1 { transition-delay: 0.1s; } .reveal.d2 { transition-delay: 0.2s; } .reveal.d3 { transition-delay: 0.3s; }
+
+  @keyframes pop { from { opacity: 0; transform: translateY(20px) scale(0.96); } to { opacity: 1; transform: none; } }
+  @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes bob { 0%, 100% { transform: translateY(0) rotate(-0.5deg); } 50% { transform: translateY(-14px) rotate(0.5deg); } }
+  @keyframes blink { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(0.1); } }
+
+  @media (max-width: 900px) {
+    .top { grid-template-columns: 1fr; text-align: center; }
+    .menu, .menu.right { justify-content: center; gap: 28px; flex-wrap: wrap; }
+    .hero-copy { position: relative; left: auto; bottom: auto; margin-top: 24px; max-width: none; text-align: center; }
+    .mascot-wrap { position: relative; left: auto; transform: translate(var(--x, 0px), var(--y, 0px)) rotate(var(--rot, 0deg)); margin: 10px auto 0; bottom: auto; width: min(80vw, 420px); }
+    .story, .contact-box { grid-template-columns: 1fr; }
+    .contact-box { padding: 32px; }
+    .pillars { margin: 0 8px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+    .reveal { opacity: 1; transform: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="frame">
+  <header class="hero">
+    <div class="top">
+      <nav class="menu" aria-label="Điều hướng chính">
+        <div>
+          <h4>Dịch vụ</h4>
+          <a href="#dich-vu">Nhận diện</a>
+          <a href="#dich-vu">Chiến lược</a>
+          <a href="#dich-vu">Hướng dẫn</a>
+        </div>
+        <div>
+          <h4>Hành trình</h4>
+          <a href="#hanh-trinh">Năm bước</a>
+          <a href="#cau-chuyen">Câu chuyện</a>
+        </div>
+      </nav>
+      <div class="wordmark">Blanco</div>
+      <nav class="menu right" aria-label="Liên hệ">
+        <div>
+          <h4>Khác</h4>
+          <a href="#pillars">Giá trị</a>
+          <a href="#">Tài liệu</a>
+        </div>
+        <div>
+          <h4>Liên hệ</h4>
+          <a href="#lien-he">Đặt lịch</a>
+          <a href="#lien-he">Gửi yêu cầu</a>
+        </div>
+      </nav>
+    </div>
+
+    <div class="hero-copy">
+      <h1>Nhận dạng rõ ràng từ đầu, để thương hiệu lớn lên đúng hướng.</h1>
+      <p>Blanco giúp doanh nghiệp mới ra đời và doanh nghiệp đang đổi mới xác định mình là ai, nói gì và trông thế nào.</p>
+      <div class="ctas">
+        <a class="btn" href="#lien-he">Đặt lịch tư vấn</a>
+        <a class="btn ghost" href="#dich-vu">Xem dịch vụ</a>
+      </div>
+    </div>
+
+    <button type="button" class="mascot-wrap" id="mascot" aria-label="Chạm vào nhân vật Chấm">
+      <svg class="mascot" viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Nhân vật Chấm">
+        <line x1="200" y1="66" x2="200" y2="34" stroke="#14142B" stroke-width="4" stroke-linecap="round"/>
+        <circle cx="200" cy="26" r="12" fill="#F5B942"/>
+        <path d="M200 64 C 296 64, 344 134, 344 228 C 344 318, 284 352, 200 352 C 116 352, 56 318, 56 228 C 56 134, 104 64, 200 64 Z" fill="#FFFFFF"/>
+        <path d="M344 228 C 344 300, 300 340, 240 348 C 300 330, 326 290, 326 228 C 326 200, 320 180, 310 166 C 330 180, 344 200, 344 228 Z" fill="#E4EAFF"/>
+        <path d="M90 170 C 84 220, 88 270, 110 300 C 96 270, 92 220, 100 176 Z" fill="#FFFFFF" opacity="0.9"/>
+        <ellipse cx="150" cy="352" rx="24" ry="12" fill="#2F6BFF"/>
+        <ellipse cx="250" cy="352" rx="24" ry="12" fill="#2F6BFF"/>
+        <circle cx="122" cy="262" r="14" fill="#F5A3B0"/>
+        <circle cx="278" cy="262" r="14" fill="#F5A3B0"/>
+        <g class="blink">
+          <ellipse cx="160" cy="216" rx="14" ry="20" fill="#14142B"/>
+          <ellipse cx="240" cy="216" rx="14" ry="20" fill="#14142B"/>
+          <circle cx="165" cy="208" r="5" fill="#FFFFFF"/>
+          <circle cx="245" cy="208" r="5" fill="#FFFFFF"/>
+        </g>
+        <path d="M184 272 Q200 286 216 272" fill="none" stroke="#14142B" stroke-width="4" stroke-linecap="round"/>
+        <circle cx="96" cy="150" r="8" fill="#915096"/>
+        <circle cx="306" cy="132" r="6" fill="#4EA8DC"/>
+        <circle cx="304" cy="300" r="7" fill="#55AF66"/>
+        <circle cx="96" cy="296" r="5" fill="#DC4347"/>
+      </svg>
+      <span class="bubble" id="bubble" role="status" aria-live="polite"></span>
+    </button>
+
+    <a class="foot-email" href="#lien-he">[EMAIL CỦA BLANCO]</a>
+  </header>
+</div>
+
+<main>
+  <section id="dich-vu">
+    <p class="eyebrow reveal">Dịch vụ</p>
+    <h2 class="reveal">Từ chiến lược đến từng chi tiết nhận diện.</h2>
+    <p class="lead reveal">Mỗi gói được thiết kế theo giai đoạn của doanh nghiệp, để bạn không phải làm lại khi quy mô lớn hơn.</p>
+    <div class="grid-3">
+      <article class="card reveal d1"><div class="swatch" style="background:var(--purple)"></div><span class="num">01</span><h3>Chẩn đoán thương hiệu</h3><p>Đánh giá thương hiệu hiện tại hoặc ý tưởng mới, đối chiếu với khách hàng và đối thủ.</p></article>
+      <article class="card reveal d2"><div class="swatch" style="background:var(--blue)"></div><span class="num">02</span><h3>Chiến lược định vị</h3><p>Xác định giá trị cốt lõi, thông điệp chính và giọng nói để mọi nội dung đi cùng một hướng.</p></article>
+      <article class="card reveal d3"><div class="swatch" style="background:var(--yellow)"></div><span class="num">03</span><h3>Hệ thống nhận diện</h3><p>Logo, bảng màu, font chữ và hệ thống hình ảnh, kiểm tra trên nhiều chất liệu thực tế.</p></article>
+      <article class="card reveal d1"><div class="swatch" style="background:var(--green)"></div><span class="num">04</span><h3>Hướng dẫn thương hiệu</h3><p>Brand book và quy tắc sử dụng để đội ngũ và đối tác áp dụng đúng.</p></article>
+      <article class="card reveal d2"><div class="swatch" style="background:var(--red)"></div><span class="num">05</span><h3>Triển khai ứng dụng</h3><p>Danh thiếp, giấy tiêu đề, báo giá, slide và mẫu nội dung cho các kênh bạn đang dùng.</p></article>
+      <article class="card reveal d3"><div class="swatch" style="background:var(--sky)"></div><span class="num">06</span><h3>Đổi mới có kế hoạch</h3><p>Khi thương hiệu cần thay đổi, chúng tôi làm từng bước để giữ những gì đã tạo dựng.</p></article>
+    </div>
+  </section>
+
+  <section id="hanh-trinh">
+    <p class="eyebrow reveal">Hành trình</p>
+    <h2 class="reveal">Năm bước từ con số không.</h2>
+    <div class="journey" id="journey">
+      <div class="track"></div>
+      <div class="fill" id="journeyFill"></div>
+      <div class="step"><span class="marker"></span><h3>Lắng nghe</h3><p>Hiểu doanh nghiệp, người sáng lập và khách hàng mục tiêu qua một buổi làm việc ngắn.</p></div>
+      <div class="step"><span class="marker"></span><h3>Định vị</h3><p>Chọn một hướng rõ ràng và giải thích lý do bằng dữ liệu, không chỉ bằng cảm tính.</p></div>
+      <div class="step"><span class="marker"></span><h3>Thiết kế</h3><p>Phác thảo nhiều phương án, chọn một và tinh chỉnh đến từng chi tiết.</p></div>
+      <div class="step"><span class="marker"></span><h3>Bàn giao</h3><p>Bộ tài sản và hướng dẫn đầy đủ, kèm buổi hướng dẫn cho đội ngũ.</p></div>
+      <div class="step"><span class="marker"></span><h3>Theo dõi</h3><p>Rà soát sau một thời gian ngắn để điều chỉnh nếu thị trường thay đổi.</p></div>
+    </div>
+  </section>
+
+  <section class="story" id="cau-chuyen">
+    <div class="reveal">
+      <p class="eyebrow">Câu chuyện</p>
+      <blockquote>“Blanco là màu trắng. Từ khoảng để trống, mọi màu sắc đều có thể cùng hiện diện.”</blockquote>
+      <p class="body">Lớn lên giữa nhiều nền văn hoá, người sáng lập Blanco học cách nhìn một vấn đề từ nhiều phía. Chúng tôi chọn sự hội tụ thay vì đứng về một phía, và áp dụng điều đó vào từng thương hiệu mình tư vấn.</p>
+      <div class="palette-row" aria-hidden="true">
+        <span style="background:var(--purple)"></span>
+        <span style="background:var(--sky)"></span>
+        <span style="background:var(--yellow)"></span>
+        <span style="background:var(--green)"></span>
+        <span style="background:var(--red)"></span>
+      </div>
+    </div>
+    <div class="reveal d2">
+      <div class="card">
+        <span class="num">Vì sao Blanco</span>
+        <h3 style="margin-top:10px">Doanh nghiệp mới cần một điểm xuất phát rõ ràng.</h3>
+        <p>Nhiều thương hiệu phải làm lại nhận diện sau vài năm vì ban đầu chỉ làm cho xong. Chúng tôi giúp bạn làm đúng từ đầu.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="pillars" id="pillars">
+    <p class="eyebrow reveal">Giá trị cốt lõi</p>
+    <h2 class="reveal">Ba điều chúng tôi cam kết.</h2>
+    <div class="grid-3">
+      <article class="card reveal d1"><span class="num">01</span><h3>Khởi đầu rõ ràng</h3><p>Biết mình là ai trước khi làm bất cứ điều gì.</p></article>
+      <article class="card reveal d2"><span class="num">02</span><h3>Góc nhìn đa dạng</h3><p>Học từ nhiều nền văn hoá để nhìn thị trường từ nhiều phía.</p></article>
+      <article class="card reveal d3"><span class="num">03</span><h3>Đổi mới có kế hoạch</h3><p>Thay đổi để lớn lên, không thay đổi để theo trend.</p></article>
+    </div>
+  </section>
+
+  <section id="lien-he" style="padding-top:110px">
+    <div class="contact-box reveal">
+      <div>
+        <p class="eyebrow">Liên hệ</p>
+        <h2>Bắt đầu từ một buổi trò chuyện.</h2>
+        <p class="lead">Chia sẻ về doanh nghiệp của bạn, chúng tôi sẽ đề xuất hướng đi phù hợp.</p>
+        <div style="margin-top:28px"><a class="btn" href="[LINK ĐẶT LỊCH]">Đặt lịch tư vấn</a></div>
+      </div>
+      <ul>
+        <li><strong>Điện thoại</strong> [SỐ ĐIỆN THOẠI]</li>
+        <li><strong>Email</strong> [EMAIL]</li>
+        <li><strong>Địa chỉ</strong> [ĐỊA CHỈ]</li>
+      </ul>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <span>© 2026 Blanco. Tư vấn nhận dạng thương hiệu.</span>
+  <span>Từ trang trắng đến thương hiệu có hình hài.</span>
+</footer>
+
+<script>
+  const journey = document.getElementById('journey');
+  const journeyFill = document.getElementById('journeyFill');
+  const steps = Array.from(document.querySelectorAll('.step'));
+
+  function onScroll() {
+    const vh = window.innerHeight;
+    const r = journey.getBoundingClientRect();
+    const p = Math.min(1, Math.max(0, (vh * 0.6 - r.top) / r.height));
+    journeyFill.style.setProperty('--p', p.toFixed(3));
+    steps.forEach(s => s.classList.toggle('active', s.getBoundingClientRect().top < vh * 0.6));
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', onScroll);
+  onScroll();
+
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+    });
+  }, { threshold: 0.15 });
+  document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+
+  // Nhân vật Chấm: chạm để nhảy, nói lời chào mỗi ngôn ngữ, bắn chấm màu
+  const mascot = document.getElementById('mascot');
+  const bubble = document.getElementById('bubble');
+  const greetings = ['Xin chào!', 'Hola!', 'Bonjour!', 'こんにちは!', '你好!', 'Sawasdee!', 'Hello!'];
+  const colors = ['#915096', '#4EA8DC', '#F5B942', '#55AF66', '#DC4347', '#2F6BFF'];
+  let gi = 0, hideTimer = null, busy = false;
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function burst() {
+    const rect = mascot.getBoundingClientRect();
+    colors.forEach((c, i) => {
+      const d = document.createElement('span');
+      d.className = 'burst';
+      const angle = (i / colors.length) * Math.PI * 2;
+      d.style.background = c;
+      d.style.setProperty('--dx', Math.round(Math.cos(angle) * 110) + 'px');
+      d.style.setProperty('--dy', Math.round(Math.sin(angle) * 110) + 'px');
+      mascot.appendChild(d);
+      setTimeout(() => d.remove(), 950);
+    });
+  }
+
+  // Kéo nhân vật đi lòng vòng: nó bám theo con trỏ với độ trễ, rồi bật về chỗ cũ khi thả
+  let dragStart = null, dragMoved = false, suppressClick = false;
+  let cur = { x: 0, y: 0 }, target = { x: 0, y: 0 }, raf = null, lastX = 0;
+  const MAX_X = () => Math.min(window.innerWidth * 0.4, 380);
+  const MAX_Y = 260;
+
+  function follow() {
+    cur.x += (target.x - cur.x) * 0.18;
+    cur.y += (target.y - cur.y) * 0.18;
+    const tilt = Math.max(-18, Math.min(18, (target.x - cur.x) * -0.25));
+    mascot.style.setProperty('--x', cur.x.toFixed(1) + 'px');
+    mascot.style.setProperty('--y', cur.y.toFixed(1) + 'px');
+    mascot.style.setProperty('--rot', tilt.toFixed(1) + 'deg');
+    raf = requestAnimationFrame(follow);
+  }
+
+  mascot.addEventListener('pointerdown', (e) => {
+    dragStart = { x: e.clientX, y: e.clientY, ox: target.x, oy: target.y };
+    dragMoved = false;
+    mascot.setPointerCapture(e.pointerId);
+    mascot.classList.remove('returning');
+  });
+
+  mascot.addEventListener('pointermove', (e) => {
+    if (!dragStart) return;
+    const dx = e.clientX - dragStart.x;
+    const dy = e.clientY - dragStart.y;
+    if (!dragMoved && Math.hypot(dx, dy) > 6) {
+      dragMoved = true;
+      mascot.classList.add('dragging');
+      if (!raf) raf = requestAnimationFrame(follow);
+    }
+    if (dragMoved) {
+      target.x = Math.max(-MAX_X(), Math.min(MAX_X(), dragStart.ox + dx));
+      target.y = Math.max(-MAX_Y, Math.min(MAX_Y, dragStart.oy + dy));
+    }
+  });
+
+  function endDrag(e) {
+    if (!dragStart) return;
+    if (dragMoved) {
+      suppressClick = true;
+      mascot.classList.remove('dragging');
+      cancelAnimationFrame(raf); raf = null;
+      cur = { x: 0, y: 0 }; target = { x: 0, y: 0 };
+      mascot.classList.add('returning');
+      mascot.style.setProperty('--x', '0px');
+      mascot.style.setProperty('--y', '0px');
+      mascot.style.setProperty('--rot', '0deg');
+    }
+    dragStart = null;
+  }
+  mascot.addEventListener('pointerup', endDrag);
+  mascot.addEventListener('pointercancel', endDrag);
+
+  mascot.addEventListener('click', () => {
+    if (suppressClick) { suppressClick = false; return; }
+    if (busy) return;
+    busy = true;
+    bubble.textContent = greetings[gi % greetings.length];
+    gi++;
+    bubble.classList.add('show');
+    if (!reduce) {
+      mascot.classList.remove('hop', 'squash');
+      void mascot.offsetWidth;
+      mascot.classList.add('hop');
+      burst();
+    }
+    clearTimeout(hideTimer);
+    hideTimer = setTimeout(() => { bubble.classList.remove('show'); busy = false; }, 1600);
+    setTimeout(() => { mascot.classList.remove('hop'); }, 750);
+  });
+  mascot.addEventListener('mouseenter', () => {
+    if (!reduce && !busy) { mascot.classList.remove('squash'); void mascot.offsetWidth; mascot.classList.add('squash'); }
+  });
+  mascot.addEventListener('animationend', (e) => { if (e.animationName === 'squash') mascot.classList.remove('squash'); });
+</script>
+</body>
+</html>
